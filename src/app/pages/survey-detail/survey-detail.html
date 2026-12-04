@@ -5,7 +5,7 @@
         <img src="assets/image/Purple dark logo.svg" alt="Poll App" class="poll-logo" />
       </a>
 
-      <button class="create-survey-btn" routerLink="/" [state]="{ openCreate: true }">
+      <button class="create-survey-btn" type="button" routerLink="/" [state]="{ openCreate: true }">
         Create survey
       </button>
     </header>
@@ -15,7 +15,7 @@
         class="survey-box"
         [class.survey-completed]="hasVoted || surveyCompleted || isExpired"
       >
-        <span class="survey-status">Published</span>
+        <span class="survey-status">{{ isExpired ? 'Ended' : 'Published' }}</span>
         <button class="mobile-close-btn" type="button" routerLink="/" aria-label="Close survey">
           ×
         </button>
@@ -55,7 +55,7 @@
                     (change)="voteForQuestion(qIndex, index, $event)"
                   />
 
-                  <span class="answer-letter">{{ ['A', 'B', 'C', 'D', 'E'][index] }}.</span>
+                  <span class="answer-letter">{{ getAnswerLetter(index) }}.</span>
                   <span class="answer-text">{{ answer.text }}</span>
                 </label>
               }
@@ -84,19 +84,18 @@
 
             @for (answer of question.answers; track answer.text; let index = $index) {
               <div class="result-item">
-                <span class="result-letter">{{ ['A', 'B', 'C', 'D', 'E'][index] }}</span>
+                <span class="result-letter">{{ getAnswerLetter(index) }}</span>
 
                 <div class="result-row">
                   <div class="bar">
                     <div
                       class="fill"
-                      [style.width.%]="getQuestionPercentage(question, answer.votes)"
+                      [style.width.%]="getLivePercentage(qIndex, index)"
+                      [style.min-width]="getLivePercentage(qIndex, index) > 0 ? '0.25rem' : '0'"
                     ></div>
                   </div>
 
-                  <span class="result-percent">
-                    {{ getQuestionPercentage(question, answer.votes) }}%
-                  </span>
+                  <span class="result-percent"> {{ getLivePercentage(qIndex, index) }}% </span>
                 </div>
               </div>
             }

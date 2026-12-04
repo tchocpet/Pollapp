@@ -24,7 +24,21 @@
       </div>
 
       <div class="hero-right">
-        <img src="/assets/image/Visual.svg" alt="" class="hero-phone" />
+        <div class="phone-visual">
+          <img
+            src="/assets/image/position%2003%402x%201%20(2).svg"
+            alt="Phone illustration"
+            class="phone-main"
+          />
+
+          <img src="/assets/image/Questin%20mark%20(2).svg" alt="" class="phone-question" />
+
+          <img src="/assets/image/star%20(1).svg" alt="" class="phone-star" />
+
+          <img src="/assets/image/check%20(1).svg" alt="" class="phone-check" />
+
+          <img src="/assets/image/typing%20bubble%20(2).svg" alt="" class="phone-bubble" />
+        </div>
       </div>
     </div>
   </header>
@@ -62,25 +76,38 @@
         <button [class.active]="activeTab === 'past'" (click)="setTab('past')">Past survey</button>
       </div>
 
-      <div class="sort-dropdown">
-        <select
-          class="sort-select"
-          [(ngModel)]="selectedCategory"
-          name="categorySort"
-          aria-label="Sort surveys by category"
+      <div
+        class="sort-dropdown"
+        [class.open]="isCategoryDropdownOpen"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="sort-trigger"
+          (click)="toggleCategoryDropdown()"
+          [attr.aria-expanded]="isCategoryDropdownOpen"
+          aria-haspopup="listbox"
         >
-          @for (category of categories; track category) {
-            <option [value]="category">
-              {{ category === 'All' ? 'Sort by categories' : category }}
-            </option>
-          }
-        </select>
+          <span>{{ selectedCategory === 'All' ? 'Sort by categories' : selectedCategory }}</span>
+          <span class="dropdown-icon" aria-hidden="true"></span>
+        </button>
 
-        <span class="dropdown-icon" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
+        @if (isCategoryDropdownOpen) {
+          <ul class="sort-menu" role="listbox" aria-label="Sort surveys by category">
+            @for (category of categories; track category) {
+              <li role="option" [attr.aria-selected]="selectedCategory === category">
+                <button
+                  type="button"
+                  class="sort-option"
+                  [class.active]="selectedCategory === category"
+                  (click)="selectSortCategory(category)"
+                >
+                  {{ category === 'All' ? 'All Surveys' : category }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
       </div>
     </div>
 
@@ -124,7 +151,7 @@
   @if (isCreateModalOpen) {
     <div class="modal-backdrop" (click)="closeCreateModal()">
       <img src="/assets/image/Purple dark logo.svg" alt="Poll App" class="mobile-create-logo" />
-      <section class="create-modal" (click)="$event.stopPropagation()">
+      <section class="create-modal" (click)="$event.stopPropagation(); isModalCategoryOpen = false">
         <div class="modal-header">
           <div>
             <span class="draft-badge">Draft</span>
@@ -142,7 +169,6 @@
           [class.has-extra-current-answers]="showCurrentQuestion && answers.length > 2"
           [class.has-many-current-answers]="showCurrentQuestion && answers.length > 3"
           [class.has-max-current-answers]="showCurrentQuestion && answers.length > 4"
-          (ngSubmit)="publishSurvey()"
         >
           <div class="top-row">
             <label class="field survey-name" for="survey-title">
@@ -153,6 +179,7 @@
                 <input
                   id="survey-title"
                   type="text"
+                  maxlength="180"
                   [(ngModel)]="title"
                   name="title"
                   placeholder="Survey name"
@@ -178,6 +205,7 @@
                   id="survey-description"
                   [(ngModel)]="description"
                   name="description"
+                  maxlength="500"
                   placeholder="Describing text"
                 ></textarea>
                 <button
@@ -191,10 +219,13 @@
           </div>
 
           <div class="small-row">
-            <label class="field deadline-field" for="survey-deadline">
-              <span class="field-label">Set end date <small>(optional)</small></span>
+            <div class="field deadline-field">
+              <label class="field-label" for="survey-deadline"
+                >Set end date <small>(optional)</small></label
+              >
               <div class="input-line">
                 <input
+                  #deadlineInput
                   id="survey-deadline"
                   type="date"
                   [(ngModel)]="deadline"
@@ -202,6 +233,7 @@
                   [min]="minDeadline"
                   [class.field-invalid]="deadlineError"
                   [attr.aria-invalid]="deadlineError ? 'true' : null"
+                  (click)="openDatePicker(deadlineInput)"
                 />
                 <button
                   type="button"
@@ -213,32 +245,49 @@
               <small class="field-error" [class.field-error-visible]="deadlineError">{{
                 deadlineError
               }}</small>
-            </label>
+            </div>
 
-            <label class="field category-field" for="survey-category">
-              <div class="custom-select-wrapper">
-                <select
+            <div class="field category-field">
+              <div
+                class="modal-category-dropdown"
+                [class.open]="isModalCategoryOpen"
+                (click)="$event.stopPropagation()"
+              >
+                <button
                   id="survey-category"
-                  [(ngModel)]="category"
-                  name="category"
-                  class="custom-select"
+                  type="button"
+                  class="modal-category-trigger"
                   [class.field-invalid]="categoryError"
                   [attr.aria-invalid]="categoryError ? 'true' : null"
+                  [attr.aria-expanded]="isModalCategoryOpen"
+                  aria-haspopup="listbox"
+                  (click)="toggleModalCategoryDropdown()"
                 >
-                  <option value="">Choose category</option>
-                  <option value="Team activities">Team activities</option>
-                  <option value="Health & Wellness">Health & Wellness</option>
-                  <option value="Gaming">Gaming</option>
-                  <option value="Healthy Lifestyle">Healthy Lifestyle</option>
-                  <option value="Work">Work</option>
-                </select>
+                  <span>{{ category || 'Choose category' }}</span>
+                  <span class="select-arrow" aria-hidden="true"></span>
+                </button>
 
-                <span class="select-arrow"></span>
+                @if (isModalCategoryOpen) {
+                  <ul class="modal-category-menu" role="listbox" aria-label="Choose category">
+                    @for (cat of modalCategories; track cat) {
+                      <li role="option" [attr.aria-selected]="category === cat">
+                        <button
+                          type="button"
+                          class="modal-category-option"
+                          [class.active]="category === cat"
+                          (click)="selectModalCategory(cat)"
+                        >
+                          {{ cat }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
               </div>
               <small class="field-error" [class.field-error-visible]="categoryError">{{
                 categoryError
               }}</small>
-            </label>
+            </div>
           </div>
 
           <div class="question-area mockup-question-area">
@@ -263,6 +312,7 @@
                 <input
                   id="saved-question-{{ savedIndex }}"
                   type="text"
+                  maxlength="200"
                   [(ngModel)]="savedQuestion.text"
                   name="savedQuestion{{ savedIndex }}"
                   placeholder="Question"
@@ -271,14 +321,29 @@
                 <div class="answers-title">
                   <span>Answers</span>
 
-                  <label class="multiple-check">
+                  <label class="multiple-check" for="saved-multiple-{{ savedIndex }}">
                     <input
                       id="saved-multiple-{{ savedIndex }}"
                       type="checkbox"
                       [(ngModel)]="savedQuestion.allowMultipleAnswers"
                       name="savedMultiple{{ savedIndex }}"
                     />
-                    Allow multiple answers.
+                    <span
+                      class="checkbox-box"
+                      [class.checked]="savedQuestion.allowMultipleAnswers"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 14 11" fill="none">
+                        <path
+                          d="M1.5 5.5L5.2 9.2L12.5 1.8"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <label for="saved-multiple-{{ savedIndex }}">Allow multiple answers.</label>
                   </label>
                 </div>
 
@@ -292,6 +357,7 @@
                     <input
                       id="saved-answer-{{ savedIndex }}-{{ answerIndex }}"
                       type="text"
+                      maxlength="120"
                       [(ngModel)]="answer.text"
                       name="savedAnswer{{ savedIndex }}-{{ answerIndex }}"
                       placeholder="Answer"
@@ -305,13 +371,15 @@
                   </div>
                 }
 
-                <button
-                  class="add-answer-btn"
-                  type="button"
-                  (click)="addAnswerToQuestion(savedIndex)"
-                >
-                  Add answer <span class="plus-circle" aria-hidden="true"></span>
-                </button>
+                @if (savedQuestion.answers.length < 6) {
+                  <button
+                    class="add-answer-btn"
+                    type="button"
+                    (click)="addAnswerToQuestion(savedIndex)"
+                  >
+                    Add answer <span class="plus-circle" aria-hidden="true"></span>
+                  </button>
+                }
               </div>
             }
 
@@ -334,6 +402,7 @@
                     <input
                       id="current-question"
                       type="text"
+                      maxlength="200"
                       [(ngModel)]="question"
                       name="question"
                       placeholder="Enter your question"
@@ -350,14 +419,29 @@
                 <div class="answers-title">
                   <span>Answers</span>
 
-                  <label class="multiple-check">
+                  <label class="multiple-check" for="current-multiple">
                     <input
                       id="current-multiple"
                       type="checkbox"
                       [(ngModel)]="allowMultipleAnswers"
                       name="allowMultipleAnswers"
                     />
-                    Allow multiple answers.
+                    <span
+                      class="checkbox-box"
+                      [class.checked]="allowMultipleAnswers"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 14 11" fill="none">
+                        <path
+                          d="M1.5 5.5L5.2 9.2L12.5 1.8"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <label for="current-multiple">Allow multiple answers.</label>
                   </label>
                 </div>
 
@@ -371,6 +455,7 @@
                     <input
                       id="current-answer-{{ index }}"
                       type="text"
+                      maxlength="120"
                       [(ngModel)]="answers[index]"
                       name="answer{{ index }}"
                       placeholder="Answer"
@@ -391,22 +476,26 @@
                   answersError
                 }}</small>
 
-                <button class="add-answer-btn" type="button" (click)="addAnswer()">
-                  Add answer <span class="plus-circle" aria-hidden="true"></span>
-                </button>
+                @if (answers.length < 6) {
+                  <button class="add-answer-btn" type="button" (click)="addAnswer()">
+                    Add answer <span class="plus-circle" aria-hidden="true"></span>
+                  </button>
+                }
               </div>
             }
 
-            <button
-              class="add-question-btn mockup-add-question-btn"
-              type="button"
-              (click)="addQuestion()"
-            >
-              Add next question <span class="plus-circle" aria-hidden="true"></span>
-            </button>
+            @if (questions.length < 10) {
+              <button
+                class="add-question-btn mockup-add-question-btn"
+                type="button"
+                (click)="addQuestion()"
+              >
+                Add next question <span class="plus-circle" aria-hidden="true"></span>
+              </button>
+            }
           </div>
 
-          <button class="publish-btn" type="submit">
+          <button class="publish-btn" type="button" (click)="publishSurvey()">
             Publish <span class="publish-check" aria-hidden="true">✓</span>
           </button>
         </form>

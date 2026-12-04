@@ -16,6 +16,23 @@ export class Home {
   activeTab: 'running' | 'past' = 'running';
   selectedCategory = 'All';
 
+  isCategoryDropdownOpen = false;
+
+  toggleCategoryDropdown(): void {
+    this.isCategoryDropdownOpen = !this.isCategoryDropdownOpen;
+  }
+
+  selectSortCategory(category: string): void {
+    this.selectedCategory = category;
+    this.isCategoryDropdownOpen = false;
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.isCategoryDropdownOpen = false;
+    this.isModalCategoryOpen = false;
+  }
+
   isCreateModalOpen = false;
 
   title = '';
@@ -40,6 +57,25 @@ export class Home {
 
   private setBodyScrollLocked(locked: boolean): void {
     document.body.style.overflow = locked ? 'hidden' : '';
+  }
+
+  isModalCategoryOpen = false;
+  readonly modalCategories = [
+    'Team activities',
+    'Health & Wellness',
+    'Gaming',
+    'Healthy Lifestyle',
+    'Work',
+  ];
+
+  toggleModalCategoryDropdown(): void {
+    this.isModalCategoryOpen = !this.isModalCategoryOpen;
+  }
+
+  selectModalCategory(cat: string): void {
+    this.category = cat;
+    this.categoryError = '';
+    this.isModalCategoryOpen = false;
   }
 
   constructor(
@@ -96,6 +132,14 @@ export class Home {
     this.isCreateModalOpen = false;
     this.resetForm();
     this.setBodyScrollLocked(false);
+  }
+
+  openDatePicker(input: HTMLInputElement): void {
+    try {
+      input.showPicker?.();
+    } catch {
+      input.focus();
+    }
   }
 
   setCategory(category: string): void {
@@ -188,12 +232,18 @@ export class Home {
   }
 
   addAnswer(): void {
+    if (this.answers.length >= 6) {
+      return;
+    }
+
     this.answers.push('');
     this.answersError = '';
   }
 
   removeAnswer(index: number): void {
-    if (index < 0 || index >= this.answers.length) return;
+    if (this.answers.length <= 2 || index < 0 || index >= this.answers.length) {
+      return;
+    }
 
     this.answers.splice(index, 1);
     this.answersError = '';
@@ -280,6 +330,15 @@ export class Home {
       this.hasValidDeadline();
     }
 
+    const hasInvalidSavedQuestion = this.questions.some(
+      (q) => q.text.trim() === '' || q.answers.filter((a) => a.text.trim() !== '').length < 2,
+    );
+
+    if (hasInvalidSavedQuestion) {
+      this.answersError = 'Please add at least two answers.';
+      return;
+    }
+
     const hasQuestionContent = this.hasCurrentQuestionContent();
 
     if (this.showCurrentQuestion && (this.questions.length === 0 || hasQuestionContent)) {
@@ -350,6 +409,7 @@ export class Home {
     this.description = '';
     this.deadline = '';
     this.category = '';
+    this.isModalCategoryOpen = false;
     this.resetCurrentQuestion();
     this.showCurrentQuestion = true;
   }

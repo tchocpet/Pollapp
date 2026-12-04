@@ -16,6 +16,7 @@ export class SurveyDetail {
   hasVoted = false;
   showVoteToast = false;
   private surveyId = 0;
+  private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private route: ActivatedRoute,
@@ -29,6 +30,10 @@ export class SurveyDetail {
 
   private getVoteKey(): string {
     return `survey-voted-${this.surveyId}`;
+  }
+
+  getAnswerLetter(index: number): string {
+    return String.fromCharCode(65 + index);
   }
 
   completeSurvey(): void {
@@ -53,16 +58,38 @@ export class SurveyDetail {
     this.surveyCompleted = true;
     localStorage.setItem(this.getVoteKey(), 'true');
     this.showVoteToast = true;
+
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.showVoteToast = false;
+    }, 5000);
   }
 
   hasSelectedAnswers(): boolean {
     return this.selectedAnswersByQuestion.some((answerIndexes) => answerIndexes.length > 0);
   }
 
-  getQuestionPercentage(question: Survey['questions'][number], votes: number): number {
-    const totalVotes = question.answers.reduce((sum, answer) => sum + answer.votes, 0);
+  getLivePercentage(questionIndex: number, answerIndex: number): number {
+    const question = this.survey?.questions[questionIndex];
+    if (!question) {
+      return 0;
+    }
 
-    return totalVotes === 0 ? 0 : Math.round((votes / totalVotes) * 100);
+    const getEffectiveVotes = (idx: number): number => {
+      const baseVotes = question.answers[idx]?.votes ?? 0;
+      if (this.hasVoted || this.isExpired) {
+        return baseVotes;
+      }
+      return baseVotes + (this.isAnswerSelected(questionIndex, idx) ? 1 : 0);
+    };
+
+    const totalVotes = question.answers.reduce((sum, _, idx) => sum + getEffectiveVotes(idx), 0);
+
+    if (totalVotes === 0) {
+      return 0;
+    }
+
+    return Math.round((getEffectiveVotes(answerIndex) / totalVotes) * 100);
   }
 
   get isExpired(): boolean {
