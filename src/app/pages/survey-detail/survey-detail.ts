@@ -15,6 +15,7 @@ export class SurveyDetail {
   surveyCompleted = false;
   hasVoted = false;
   showVoteToast = false;
+  showMobileResults = true;
   private surveyId = 0;
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -65,6 +66,18 @@ export class SurveyDetail {
     }, 5000);
   }
 
+  toggleMobileResults(): void {
+    this.showMobileResults = !this.showMobileResults;
+  }
+
+  formatDeadline(deadline: string): string {
+    const parts = deadline.split('-');
+    if (parts.length !== 3) {
+      return deadline;
+    }
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+
   hasSelectedAnswers(): boolean {
     return this.selectedAnswersByQuestion.some((answerIndexes) => answerIndexes.length > 0);
   }
@@ -111,7 +124,7 @@ export class SurveyDetail {
     const input = event.target as HTMLInputElement;
     const question = this.survey.questions[questionIndex];
 
-    if (!question) {
+    if (!question || !Number.isInteger(answerIndex) || !question.answers[answerIndex]) {
       return;
     }
 
@@ -119,7 +132,7 @@ export class SurveyDetail {
 
     if (question.allowMultipleAnswers) {
       this.selectedAnswersByQuestion[questionIndex] = input.checked
-        ? [...selectedAnswers, answerIndex]
+        ? [...new Set([...selectedAnswers, answerIndex])]
         : selectedAnswers.filter((selectedIndex) => selectedIndex !== answerIndex);
       return;
     }

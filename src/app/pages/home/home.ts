@@ -33,6 +33,17 @@ export class Home {
     this.isModalCategoryOpen = false;
   }
 
+  onCreateModalClick(event: MouseEvent): void {
+    event.stopPropagation();
+
+    const target = event.target;
+    if (target instanceof Element && target.closest('.multiple-check')) {
+      return;
+    }
+
+    this.isModalCategoryOpen = false;
+  }
+
   isCreateModalOpen = false;
 
   title = '';

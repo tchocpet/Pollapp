@@ -151,7 +151,7 @@
   @if (isCreateModalOpen) {
     <div class="modal-backdrop" (click)="closeCreateModal()">
       <img src="/assets/image/Purple dark logo.svg" alt="Poll App" class="mobile-create-logo" />
-      <section class="create-modal" (click)="$event.stopPropagation(); isModalCategoryOpen = false">
+      <section class="create-modal" (click)="onCreateModalClick($event)">
         <div class="modal-header">
           <div>
             <span class="draft-badge">Draft</span>
@@ -321,30 +321,18 @@
                 <div class="answers-title">
                   <span>Answers</span>
 
-                  <label class="multiple-check" for="saved-multiple-{{ savedIndex }}">
-                    <input
-                      id="saved-multiple-{{ savedIndex }}"
-                      type="checkbox"
-                      [(ngModel)]="savedQuestion.allowMultipleAnswers"
-                      name="savedMultiple{{ savedIndex }}"
-                    />
-                    <span
-                      class="checkbox-box"
-                      [class.checked]="savedQuestion.allowMultipleAnswers"
-                      aria-hidden="true"
-                    >
-                      <svg viewBox="0 0 14 11" fill="none">
-                        <path
-                          d="M1.5 5.5L5.2 9.2L12.5 1.8"
-                          stroke="currentColor"
-                          stroke-width="2.2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
+                  <div class="multiple-check">
+                    <span class="checkbox-control">
+                      <input
+                        id="saved-multiple-{{ savedIndex }}"
+                        type="checkbox"
+                        [(ngModel)]="savedQuestion.allowMultipleAnswers"
+                        name="savedMultiple{{ savedIndex }}"
+                      />
+                      <span class="checkbox-box" aria-hidden="true"></span>
                     </span>
                     <label for="saved-multiple-{{ savedIndex }}">Allow multiple answers.</label>
-                  </label>
+                  </div>
                 </div>
 
                 @for (answer of savedQuestion.answers; track answer; let answerIndex = $index) {
@@ -419,30 +407,18 @@
                 <div class="answers-title">
                   <span>Answers</span>
 
-                  <label class="multiple-check" for="current-multiple">
-                    <input
-                      id="current-multiple"
-                      type="checkbox"
-                      [(ngModel)]="allowMultipleAnswers"
-                      name="allowMultipleAnswers"
-                    />
-                    <span
-                      class="checkbox-box"
-                      [class.checked]="allowMultipleAnswers"
-                      aria-hidden="true"
-                    >
-                      <svg viewBox="0 0 14 11" fill="none">
-                        <path
-                          d="M1.5 5.5L5.2 9.2L12.5 1.8"
-                          stroke="currentColor"
-                          stroke-width="2.2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
+                  <div class="multiple-check">
+                    <span class="checkbox-control">
+                      <input
+                        id="current-multiple"
+                        type="checkbox"
+                        [(ngModel)]="allowMultipleAnswers"
+                        name="allowMultipleAnswers"
+                      />
+                      <span class="checkbox-box" aria-hidden="true"></span>
                     </span>
                     <label for="current-multiple">Allow multiple answers.</label>
-                  </label>
+                  </div>
                 </div>
 
                 @for (answer of answers; track $index; let index = $index) {

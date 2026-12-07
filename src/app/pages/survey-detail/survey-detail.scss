@@ -110,6 +110,7 @@
 .survey-top-info {
   display: flex;
   max-width: 34.25rem;
+  align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
   margin: 0.5rem 0 0.625rem;
@@ -253,6 +254,10 @@
   opacity: 0.65;
 }
 
+.complete-btn.completed-look {
+  opacity: 0.85;
+}
+
 .results-box {
   min-width: 0;
   margin-top: 8.625rem;
@@ -269,6 +274,10 @@
 
 .results-box h2 span {
   color: var(--orange);
+}
+
+.mobile-results-toggle {
+  display: none;
 }
 
 .result-question {
@@ -329,7 +338,7 @@
   position: fixed;
   right: 2.875rem;
   bottom: 2.25rem;
-  z-index: 10;
+  z-index: 50;
   display: flex;
   width: 17.5rem;
   min-height: 5.25rem;
@@ -382,9 +391,12 @@
     width: 100%;
   }
 
+  .survey-header {
+    margin-bottom: 1.25rem;
+  }
+
   .poll-logo {
-    width: 4.5rem;
-    margin-bottom: 1rem;
+    width: 5.5rem;
   }
 
   .survey-header .create-survey-btn {
@@ -425,21 +437,30 @@
 
   .survey-top-info {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
-    gap: 0.35rem 0.75rem;
+    gap: 0.5rem;
     margin: 0.625rem 0 0.75rem;
   }
 
-  .survey-end-date,
+  .survey-end-date {
+    flex: 0 0 auto;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
   .survey-category {
-    font-size: 1rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8125rem;
+    white-space: nowrap;
   }
 
   .survey-box h1 {
     max-width: 100%;
-    font-size: 2.25rem;
-    line-height: 0.98;
+    font-size: 2.625rem;
+    line-height: 0.96;
   }
 
   .survey-description {
@@ -487,7 +508,40 @@
   }
 
   .results-box {
-    margin-top: 2rem;
+    margin-top: 1.75rem;
+    padding-inline: 1.125rem;
+  }
+
+  .mobile-results-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Mulish', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-results-toggle .toggle-arrow {
+    width: 0;
+    height: 0;
+    border-inline: 0.38rem solid transparent;
+    border-bottom: 0.44rem solid var(--ink);
+    transition: transform 0.2s ease;
+  }
+
+  .mobile-results-toggle .toggle-arrow.collapsed {
+    transform: rotate(180deg);
+  }
+
+  .results-box.results-collapsed h2,
+  .results-box.results-collapsed .result-question {
+    display: none;
   }
 
   .results-box h2 {
